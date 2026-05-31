@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FUYI科技 · 产品价格表</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #333; min-height: 100vh;
+}
+
+.header {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  color: #333; padding: 20px 40px; text-align: center;
+  position: sticky; top: 0; z-index: 1000;
+  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+}
+.header h1 { font-size: 28px; font-weight: 600; color: #333; margin-bottom: 4px; }
+.header .subtitle { font-size: 13px; color: #888; margin-bottom: 6px; }
+.header .contact {
+  font-size: 13px; display: inline-block; padding: 4px 14px; border-radius: 14px;
+  background: rgba(102, 126, 234, 0.1);
+}
+.header .contact a { color: #667eea; text-decoration: none; font-weight: 600; }
+
+.nav-tabs {
+  display: flex; flex-wrap: wrap; gap: 5px;
+  padding: 10px 10px 6px; background: white;
+  border-bottom: 1px solid #eee; position: sticky;
+  top: 78px; z-index: 99; overflow-x: auto;
+}
+.nav-tab {
+  padding: 4px 10px; border-radius: 14px; font-size: 11px;
+  cursor: pointer; background: #f0f2f5; color: #666;
+  border: 1px solid #e0e0e0; transition: all 0.2s;
+  white-space: nowrap; flex-shrink: 0;
+}
+.nav-tab.active {
+  background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+  color: white; border-color: transparent;
+}
+
+.filter-wrap { padding: 0 10px 8px; display: none; background: white; }
+.filter-wrap.show { display: block; }
+.filter-input {
+  width: 100%; padding: 7px 10px; border: 1px solid #ddd;
+  border-radius: 8px; font-size: 13px; outline: none;
+}
+.filter-input:focus { border-color: #ee5a24; }
+.search-results { padding: 4px 10px 0; font-size: 11px; color: #999; display: none; }
+.search-results.show { display: block; }
+
+.main { padding: 10px 10px 40px; }
+
+.category {
+  background: white; border-radius: 10px; margin-bottom: 10px;
+  overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.cat-header {
+  padding: 10px 12px; display: flex; align-items: center; gap: 6px;
+  cursor: pointer; background: white; transition: background 0.15s;
+}
+.cat-header:hover { background: #fff8f6; }
+.cat-icon { font-size: 18px; }
+.cat-title { flex: 1; font-size: 14px; font-weight: 600; color: #333; }
+.cat-count {
+  background: #ffebe9; color: #ee5a24; font-size: 10px;
+  font-weight: 700; padding: 2px 7px; border-radius: 9px;
+}
+.cat-arrow { font-size: 11px; color: #ccc; transition: transform 0.2s; }
+.cat-header.open .cat-arrow { transform: rotate(180deg); }
+.cat-products { display: none; border-top: 1px solid #f0f0f0; }
+.cat-products.open { display: block; }
+
+.prod-item {
+  display: flex; align-items: center;
+  padding: 8px 12px; border-bottom: 1px solid #f5f5f5;
+  gap: 10px; min-height: 64px;
+}
+.prod-item:last-child { border-bottom: none; }
+.prod-img {
+  width: 48px; height: 48px; border-radius: 6px;
+  background: #f5f5f5; object-fit: contain;
+  flex-shrink: 0; border: 1px solid #eee;
+}
+.prod-info { flex: 1; min-width: 0; }
+.prod-title-row {
+  display: flex; align-items: center; gap: 8px;
+}
+.prod-model {
+  font-size: 13px; font-weight: 600; color: #333;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.price-inline {
+  flex-shrink: 0; padding: 3px 10px;
+  background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+  border-radius: 6px; cursor: pointer;
+  user-select: none; -webkit-user-select: none;
+  position: relative; min-width: 56px;
+  text-align: center; transition: transform 0.1s;
+}
+.price-inline:active { transform: scale(0.95); }
+.price-inline .price-ask {
+  font-size: 11px; color: rgba(255,255,255,0.9); font-weight: 600;
+}
+.price-inline .price-num {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: white;
+  opacity: 0; transition: opacity 0.15s;
+  background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+  border-radius: 6px;
+}
+.price-inline.revealed .price-num { opacity: 1; }
+.prod-params {
+  font-size: 10px; color: #999; margin-top: 3px;
+  line-height: 1.3; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+mark { background: #fff3cd; color: #d4881c; border-radius: 2px; padding: 0 1px; }
+
+.back-top {
+  position: fixed; bottom: 20px; right: 16px;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+  color: white; display: none; align-items: center;
+  justify-content: center; font-size: 18px;
+  cursor: pointer; box-shadow: 0 2px 8px rgba(238,90,36,0.4);
+  z-index: 200; border: none;
+}
+.back-top.show { display: flex; }
+
+.sub-category-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 16px; margin: 4px 8px; border-radius: 8px;
+  background: rgba(255,255,255,0.5); cursor: pointer; font-size: 14px; font-weight: 500;
+}
+.sub-category-header:hover { background: rgba(255,255,255,0.8); }
+.sub-arrow { font-size: 11px; margin-right: 6px; color: #667eea; }
+.sub-count { font-size: 12px; color: #999; }
+.sub-category-content { padding: 0 8px; }
+.sub-category-content.collapsed { display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>FUYI科技 · 产品价格表</h1>
+  <div class="subtitle">离心机 · PCR仪 · 培养箱 · 分光光度计 · 电泳设备</div>
+  <div class="contact">📞 <a href="index.html">185-1426-0119</a></div>
+</div>
+
+<div class="nav-tabs" id="navTabs"></div>
+<div class="filter-wrap" id="filterWrap">
+  <input type="text" class="filter-input" id="filterInput" placeholder="搜索型号或参数...">
+</div>
+<div class="search-results" id="searchResults"></div>
+<div class="main" id="main"></div>
+<button class="back-top" id="backTop">↑</button>
+
+<script>
+const categories = [
+  {
+    "name": "FUYI设备",
+    "sub_categories": [
+      {
+        "name": "核酸提取仪",
+        "icon": "🧫",
+        "products": [
+          {
+            "model": "DNAP-32",
+            "params": "20μl-1000μl 1-32通量 96孔深孔板",
+            "price": "58000"
+          },
+          {
+            "model": "DNAP-16",
+            "params": "50μl-1000μl 1-16通量 96孔深孔板",
+            "price": "41200"
+          }
+        ]
+      },
+      {
+        "name": "基因扩增仪（PCR仪）",
+        "icon": "🧬",
+        "products": [
+          {
+            "model": "DMPR-16",
+            "params": "0.2ml×16孔 8~99.9°C",
+            "price": "14200"
+          },
+          {
+            "model": "DMPR-32P",
+            "params": "0.2ml×32孔 8~99.9°C",
+            "price": "19100"
+          },
+          {
+            "model": "DPCR-96E",
+            "params": "0.2ml×96孔 4~99.9°C",
+            "price": "21800"
+          },
+          {
+            "model": "DPCR-96",
+            "params": "0.2ml×96孔 4~99.9°C",
+            "price": "33500"
+          },
+          {
+            "model": "DPCR-96+",
+            "params": "0.2ml×96孔 99~100°C高温",
+            "price": "39900"
+          },
+          {
+            "model": "DPCR-9677",
+            "params": "0.2ml×96孔+0.5ml×77孔",
+            "price": "40250"
+          },
+          {
+            "model": "DPCR-96S",
+            "params": "6×0.2ml×16孔（6联排）",
+            "price": "41500"
+          },
+          {
+            "model": "DPCR-384+",
+            "params": "0.04ml×384孔",
+            "price": "46500"
+          },
+          {
+            "model": "DPCR-64",
+            "params": "0.2ml×32孔+0.2ml×64孔",
+            "price": "46000"
+          },
+          {
+            "model": "DPCR-32",
+            "params": "0.2ml×32孔×3模块",
+            "price": "50000"
+          }
+        ]
+      },
+      {
+        "name": "细胞计数仪",
+        "icon": "🔬",
+        "products": [
+          {
+            "model": "ACC-1W",
+            "params": "600万像素CMOS 4x物镜 15s/孔",
+            "price": "12500"
+          },
+          {
+            "model": "ACC-5",
+            "params": "1200万像素CMOS 5x物镜 荧光通道",
+            "price": "49000"
+          },
+          {
+            "model": "ACC-5F",
+            "params": "1200万像素CMOS 5x物镜 高配荧光款",
+            "price": "80000"
+          },
+          {
+            "model": "细胞计数板",
+            "params": "50片/盒",
+            "price": "800"
+          }
+        ]
+      },
+      {
+        "name": "洗板机",
+        "icon": "🧴",
+        "products": [
+          {
+            "model": "MW-100",
+            "params": "一点/两点/多点吸液 适配平底/U型/V型/C型96孔板",
+            "price": "36800"
+          },
+          {
+            "model": "MW-A 洗头",
+            "params": "1×8/96洗头（默认）",
+            "price": "700"
+          },
+          {
+            "model": "MW-B 洗头",
+            "params": "1/12×96洗头",
+            "price": "700"
+          }
+        ]
+      },
+      {
+        "name": "酶标仪 / 读数仪",
+        "icon": "📊",
+        "products": [
+          {
+            "model": "MAR-100E",
+            "params": "波长340-750nm 无孵育",
+            "price": "17000"
+          },
+          {
+            "model": "MAR-100",
+            "params": "波长340-750nm 室温+4℃~60℃孵育 标配405/450/492/630nm滤光片",
+            "price": "36800"
+          },
+          {
+            "model": "DFMR-1000",
+            "params": "波长200~1100nm 室温+4℃~65℃孵育 96孔板8s/384孔板15s",
+            "price": "88000"
+          }
+        ]
+      },
+      {
+        "name": "酶标仪配件",
+        "icon": "🔧",
+        "products": [
+          {
+            "model": "微量板配件",
+            "params": "适配DFMR-100",
+            "price": "10000"
+          },
+          {
+            "model": "滤光片（多波长）",
+            "params": "340/380/405/415/450/470/492/510/520/532/540/546/560/570/578/595/600/620/650/660/690/700/750nm",
+            "price": "1000/个"
+          }
+        ]
+      },
+      {
+        "name": "迷你离心机系列",
+        "icon": "🧪",
+        "products": [
+          {
+            "model": "MP-1000",
+            "params": "2800 rpm 96孔PCR板×2 垂直固定",
+            "price": "5900"
+          },
+          {
+            "model": "MINI-4K",
+            "params": "约4000 rpm 1.5/2.0ml×8离心管 + 0.2ml×8×2 PCR离心排管",
+            "price": "1300"
+          },
+          {
+            "model": "MINI-6K",
+            "params": "约6000 rpm 1.5/2.0ml×8离心管 + 0.2ml×8×2 PCR离心排管",
+            "price": "1400"
+          },
+          {
+            "model": "MINI-7K",
+            "params": "约7000 rpm 1.5/2.0ml×8离心管（不配离心排管）",
+            "price": "1500"
+          },
+          {
+            "model": "MINI-10K",
+            "params": "约10000 rpm 1.5/2.0ml×8离心管（不配离心排管）",
+            "price": "1750"
+          },
+          {
+            "model": "MINI-10K+",
+            "params": "3000~10000 rpm 1.5/2.0ml×8离心管 + 0.2ml×8×2 PCR离心排管",
+            "price": "2100"
+          },
+          {
+            "model": "MINI-4KC",
+            "params": "约4000 rpm 组合转子",
+            "price": "1350"
+          },
+          {
+            "model": "MINI-6KC",
+            "params": "约6000 rpm 组合转子",
+            "price": "1500"
+          },
+          {
+            "model": "MINI-7KC",
+            "params": "约7000 rpm 组合转子",
+            "price": "1600"
+          },
+          {
+            "model": "MINI-10KC",
+            "params": "约10000 rpm 组合转子",
+            "price": "1850"
+          },
+          {
+            "model": "MINI-10K+C",
+            "params": "3000~10000 rpm 组合转子",
+            "price": "2200"
+          }
+        ]
+      },
+      {
+        "name": "迷你离心机配件",
+        "icon": "🔧",
+        "products": [
+          {
+            "model": "MC-R-A",
+            "params": "圆形转子 (1.5/2.0ml离心管×8)",
+            "price": "150"
+          },
+          {
+            "model": "MC-R-B",
+            "params": "条形转子 (0.2ml×8联排×2)",
+            "price": "100"
+          },
+          {
+            "model": "MC-R-C",
+            "params": "组合转子 (1.5/2.0ml+0.5ml+0.2ml联排)",
+            "price": "200"
+          },
+          {
+            "model": "MC-A-A",
+            "params": "0.5ml试管套 (一组8个)",
+            "price": "50"
+          },
+          {
+            "model": "MC-A-B",
+            "params": "0.2ml试管套 (一组8个)",
+            "price": "50"
+          }
+        ]
+      },
+      {
+        "name": "台式离心机",
+        "icon": "🧬",
+        "products": [
+          {
+            "model": "MD-45",
+            "params": "300~4500rpm 1s~99m59s 2490×g",
+            "price": "10500"
+          },
+          {
+            "model": "HSC-15",
+            "params": "100~15000rpm 15000×g 1.5/2.0ml×12",
+            "price": "9700"
+          },
+          {
+            "model": "HSC-24",
+            "params": "500~15000rpm 17620×g 1.5/2.0ml×24",
+            "price": "15000"
+          },
+          {
+            "model": "HSC-24C",
+            "params": "500~15000rpm 21400×g 1.5/2.0ml×24",
+            "price": "32000"
+          }
+        ]
+      },
+      {
+        "name": "台式离心机配件",
+        "icon": "🔧",
+        "products": [
+          {
+            "model": "MD-A",
+            "params": "5ml/7ml离心管×16",
+            "price": "2500"
+          },
+          {
+            "model": "MD-B",
+            "params": "10ml/15ml离心管×12",
+            "price": "2500"
+          },
+          {
+            "model": "MD-C",
+            "params": "50ml离心管×6",
+            "price": "2500"
+          },
+          {
+            "model": "HSC-A",
+            "params": "5ml离心管×18",
+            "price": "2800"
+          },
+          {
+            "model": "HSC-B",
+            "params": "0.2ml离心管×32 / PCR八排管×4",
+            "price": "2800"
+          },
+          {
+            "model": "HSC-C",
+            "params": "0.5ml离心管×36",
+            "price": "2800"
+          },
+          {
+            "model": "HSC-D",
+            "params": "0.2/0.5/1.5/2.0ml离心管×24",
+            "price": "2800"
+          }
+        ]
+      },
+      {
+        "name": "超声波细胞破碎仪",
+        "icon": "🔊",
+        "products": [
+          {
+            "model": "AUC-100",
+            "params": "频率20-25KHz 处理量0.5-500ml",
+            "price": "29800"
+          }
+        ]
+      },
+      {
+        "name": "超声波破碎仪配件",
+        "icon": "🔧",
+        "products": [
+          {
+            "model": "变幅杆Ø2",
+            "params": "规格2mm",
+            "price": "1400"
+          },
+          {
+            "model": "变幅杆Ø3",
+            "params": "规格3mm",
+            "price": "1400"
+          },
+          {
+            "model": "变幅杆Ø6",
+            "params": "规格6mm",
+            "price": "1400"
+          },
+          {
+            "model": "变幅杆Ø10",
+            "params": "规格10mm",
+            "price": "1400"
+          },
+          {
+            "model": "变幅杆Ø12",
+            "params": "规格12mm",
+            "price": "1400"
+          },
+          {
+            "model": "AUC-A 换能器",
+            "params": "",
+            "price": "9000"
+          }
+        ]
+      },
+      {
+        "name": "冷冻干燥机",
+        "icon": "❄️",
+        "products": [
+          {
+            "model": "ASPE-600",
+            "params": "真空干燥 处理量定制",
+            "price": "71000"
+          }
+        ]
+      },
+      {
+        "name": "大容量培养箱",
+        "icon": "🧫",
+        "products": [
+          {
+            "model": "DHZP-290A",
+            "params": "恒温290L 振荡（加热）",
+            "price": "62500"
+          },
+          {
+            "model": "DHZP-290B",
+            "params": "恒温290L 双层振荡（加热）",
+            "price": "125000"
+          },
+          {
+            "model": "DHZP-290C",
+            "params": "恒温290L 三层振荡（加热）",
+            "price": "177500"
+          },
+          {
+            "model": "DQZP-290A",
+            "params": "全温290L 振荡（加热+制冷）",
+            "price": "67500"
+          },
+          {
+            "model": "DQZP-290B",
+            "params": "全温290L 双层振荡（加热+制冷）",
+            "price": "135000"
+          },
+          {
+            "model": "DQZP-290C",
+            "params": "全温290L 三层振荡（加热+制冷）",
+            "price": "192500"
+          },
+          {
+            "model": "DQZM-290A",
+            "params": "全温290L 霉菌（加热+制冷+加湿）",
+            "price": "70000"
+          },
+          {
+            "model": "DQZM-290B",
+            "params": "全温290L 双层霉菌培养",
+            "price": "140000"
+          },
+          {
+            "model": "DQZM-290C",
+            "params": "全温290L 三层霉菌培养",
+            "price": "200000"
+          },
+          {
+            "model": "DQZG-290A",
+            "params": "全温290L 光照（加热+制冷+光照）",
+            "price": "72500"
+          },
+          {
+            "model": "DQZG-290B",
+            "params": "全温290L 双层光照培养",
+            "price": "145000"
+          },
+          {
+            "model": "DQZG-290C",
+            "params": "全温290L 三层光照培养",
+            "price": "207500"
+          },
+          {
+            "model": "DQZZ-290A",
+            "params": "全温290L 植物（加湿+光照+三气）",
+            "price": "75000"
+          },
+          {
+            "model": "DQZZ-290B",
+            "params": "全温290L 双层植物培养",
+            "price": "150000"
+          },
+          {
+            "model": "DQZZ-290C",
+            "params": "全温290L 三层植物培养",
+            "price": "215000"
+          },
+          {
+            "model": "DHZC-290A",
+            "params": "恒温290L CO₂（加热+加湿+CO₂）",
+            "price": "85000"
+          },
+          {
+            "model": "DHZC-290B",
+            "params": "恒温290L 双层CO₂培养",
+            "price": "170000"
+          },
+          {
+            "model": "DHZC-290C",
+            "params": "恒温290L 三层CO₂培养",
+            "price": "245000"
+          },
+          {
+            "model": "DQZC-290A",
+            "params": "全温290L CO₂（加热+制冷+加湿+CO₂）",
+            "price": "90000"
+          },
+          {
+            "model": "DQZC-290B",
+            "params": "全温290L 双层CO₂（制冷）",
+            "price": "180000"
+          },
+          {
+            "model": "DQZC-290C",
+            "params": "全温290L 三层CO₂（制冷）",
+            "price": "260000"
+          },
+          {
+            "model": "DHZT-290A",
+            "params": "恒温290L 三气（CO₂+O₂+N₂）",
+            "price": "90000"
+          },
+          {
+            "model": "DHZT-290B",
+            "params": "恒温290L 双层三气培养",
+            "price": "180000"
+          },
+          {
+            "model": "DHZT-290C",
+            "params": "恒温290L 三层三气培养",
+            "price": "260000"
+          },
+          {
+            "model": "DQZT-290A",
+            "params": "全温290L 三气（加热+制冷+O₂+N₂）",
+            "price": "95000"
+          },
+          {
+            "model": "DQZT-290B",
+            "params": "全温290L 双层三气（制冷）",
+            "price": "190000"
+          },
+          {
+            "model": "DQZT-290C",
+            "params": "全温290L 三层三气（制冷）",
+            "price": "275000"
+          },
+          {
+            "model": "DQZQ-290A",
+            "params": "全温290L 全功能（光照+三气+加湿）",
+            "price": "100000"
+          },
+          {
+            "model": "DQZQ-290B",
+            "params": "全温290L 双层全功能",
+            "price": "200000"
+          },
+          {
+            "model": "DQZQ-290C",
+            "params": "全温290L 三层全功能",
+            "price": "290000"
+          }
+        ]
+      },
+      {
+        "name": "小容量培养箱",
+        "icon": "🧫",
+        "products": [
+          {
+            "model": "DHZP-140A",
+            "params": "恒温140L 振荡（加热）",
+            "price": "45000"
+          },
+          {
+            "model": "DHZP-140B",
+            "params": "恒温140L 双层振荡",
+            "price": "90000"
+          },
+          {
+            "model": "DHZP-140C",
+            "params": "恒温140L 三层振荡",
+            "price": "125000"
+          },
+          {
+            "model": "DQZP-140A",
+            "params": "全温140L 振荡（加热+制冷）",
+            "price": "50000"
+          },
+          {
+            "model": "DQZP-140B",
+            "params": "全温140L 双层振荡（制冷）",
+            "price": "100000"
+          },
+          {
+            "model": "DQZP-140C",
+            "params": "全温140L 三层振荡（制冷）",
+            "price": "140000"
+          },
+          {
+            "model": "DQZM-140A",
+            "params": "全温140L 霉菌（加热+制冷+加湿）",
+            "price": "52500"
+          },
+          {
+            "model": "DQZM-140B",
+            "params": "全温140L 双层霉菌",
+            "price": "105000"
+          },
+          {
+            "model": "DQZM-140C",
+            "params": "全温140L 三层霉菌",
+            "price": "147500"
+          },
+          {
+            "model": "DQZG-140A",
+            "params": "全温140L 光照（加热+制冷+光照）",
+            "price": "55000"
+          },
+          {
+            "model": "DQZG-140B",
+            "params": "全温140L 双层光照",
+            "price": "110000"
+          },
+          {
+            "model": "DQZG-140C",
+            "params": "全温140L 三层光照",
+            "price": "155000"
+          },
+          {
+            "model": "DQZZ-140A",
+            "params": "全温140L 植物（加湿+光照+三气）",
+            "price": "57500"
+          },
+          {
+            "model": "DQZZ-140B",
+            "params": "全温140L 双层植物",
+            "price": "115000"
+          },
+          {
+            "model": "DQZZ-140C",
+            "params": "全温140L 三层植物",
+            "price": "162500"
+          },
+          {
+            "model": "DHZC-140A",
+            "params": "恒温140L CO₂（加热+加湿+CO₂）",
+            "price": "67500"
+          },
+          {
+            "model": "DHZC-140B",
+            "params": "恒温140L 双层CO₂",
+            "price": "135000"
+          },
+          {
+            "model": "DHZC-140C",
+            "params": "恒温140L 三层CO₂",
+            "price": "192500"
+          },
+          {
+            "model": "DQZC-140A",
+            "params": "全温140L CO₂（加热+制冷+加湿+CO₂）",
+            "price": "72500"
+          },
+          {
+            "model": "DQZC-140B",
+            "params": "全温140L 双层CO₂（制冷）",
+            "price": "145000"
+          },
+          {
+            "model": "DQZC-140C",
+            "params": "全温140L 三层CO₂（制冷）",
+            "price": "207500"
+          },
+          {
+            "model": "DHZT-140A",
+            "params": "恒温140L 三气（CO₂+O₂+N₂）",
+            "price": "72500"
+          },
+          {
+            "model": "DHZT-140B",
+            "params": "恒温140L 双层三气",
+            "price": "145000"
+          },
+          {
+            "model": "DHZT-140C",
+            "params": "恒温140L 三层三气",
+            "price": "207500"
+          },
+          {
+            "model": "DQZT-140A",
+            "params": "全温140L 三气（加热+制冷+O₂+N₂）",
+            "price": "77500"
+          },
+          {
+            "model": "DQZT-140B",
+            "params": "全温140L 双层三气（制冷）",
+            "price": "155000"
+          },
+          {
+            "model": "DQZT-140C",
+            "params": "全温140L 三层三气（制冷）",
+            "price": "222500"
+          },
+          {
+            "model": "DQZQ-140A",
+            "params": "全温140L 全功能（光照+三气+加湿）",
+            "price": "82500"
+          },
+          {
+            "model": "DQZQ-140B",
+            "params": "全温140L 双层全功能",
+            "price": "165000"
+          },
+          {
+            "model": "DQZQ-140C",
+            "params": "全温140L 三层全功能",
+            "price": "237500"
+          }
+        ]
+      },
+      {
+        "name": "培养箱配件",
+        "icon": "🔧",
+        "products": [
+          {
+            "model": "PW-870",
+            "params": "万能弹簧托盘",
+            "price": "4800"
+          },
+          {
+            "model": "P66-250",
+            "params": "66×250ml托盘组件",
+            "price": "8000"
+          },
+          {
+            "model": "P45-500",
+            "params": "45×500ml托盘组件",
+            "price": "8200"
+          },
+          {
+            "model": "P28-1000",
+            "params": "28×1000ml托盘组件",
+            "price": "7300"
+          },
+          {
+            "model": "P15-2000",
+            "params": "15×2000ml托盘组件",
+            "price": "5800"
+          },
+          {
+            "model": "P8-3000",
+            "params": "8×3000ml托盘组件",
+            "price": "4800"
+          },
+          {
+            "model": "UP-24",
+            "params": "万能烧瓶夹托盘组件",
+            "price": "26000"
+          },
+          {
+            "model": "P15-65",
+            "params": "15×65试管架组件",
+            "price": "900"
+          },
+          {
+            "model": "P20-40",
+            "params": "20×40试管架组件",
+            "price": "900"
+          },
+          {
+            "model": "P25-36",
+            "params": "25×36试管架组件",
+            "price": "900"
+          },
+          {
+            "model": "P30-24",
+            "params": "30×24试管架组件",
+            "price": "900"
+          }
+        ]
+      },
+      {
+        "name": "超微量分光光度计",
+        "icon": "💡",
+        "products": [
+          {
+            "model": "US-2000",
+            "params": "检测样品0.5~2μl 200-850nm 基础款",
+            "price": "82000"
+          },
+          {
+            "model": "US-2000C",
+            "params": "检测样品0.5~2μl 比色皿功能",
+            "price": "89900"
+          },
+          {
+            "model": "US-2000F",
+            "params": "检测样品0.5~2μl 比色皿+荧光功能",
+            "price": "111800"
+          }
+        ]
+      },
+      {
+        "name": "酸度计",
+        "icon": "⚗️",
+        "products": [
+          {
+            "model": "PHDS-1000",
+            "params": "PH 0~14 温度0~100°C 精度±0.002pH",
+            "price": "5800"
+          }
+        ]
+      },
+      {
+        "name": "荧光计",
+        "icon": "✨",
+        "products": [
+          {
+            "model": "FA-2",
+            "params": "双光源（蓝/红） 检测下限0.005ng/μl(dsDNA HS) 灵敏度0.1pg",
+            "price": "15800"
+          }
+        ]
+      },
+      {
+        "name": "氮气发生器",
+        "icon": "💨",
+        "products": [
+          {
+            "model": "DNG-1000",
+            "params": "流速4~30L/min 纯度95~99.9%",
+            "price": "91000"
+          }
+        ]
+      }
+    ]
+  }
+];
+
+const mainEl = document.getElementById('main');
+const navTabs = document.getElementById('navTabs');
+const filterInput = document.getElementById('filterInput');
+const filterWrap = document.getElementById('filterWrap');
+const searchResults = document.getElementById('searchResults');
+const backTop = document.getElementById('backTop');
+
+function getImgSrc(model) { return 'images/' + model + '.jpg'; }
+
+function createProductHTML(p, ci) {
+  const imgSrc = getImgSrc(p.model);
+  return '<div class="prod-item" data-model="' + p.model + '">' +
+    '<img class="prod-img" src="' + imgSrc + '" alt="' + p.model + '" onerror="this.style.background=&apos;#f0f0f0&apos;;this.alt=&apos;no img&apos;">' +
+    '<div class="prod-info">' +
+      '<div class="prod-title-row">' +
+        '<div class="prod-model">' + p.model + '</div>' +
+        '<div class="price-inline" ontouchstart="handleTouchStart(event,this)" ontouchend="handleTouchEnd(event,this)" onmousedown="handleMouseDown(event,this)" onmouseup="handleMouseUp(event,this)" onmouseleave="handleMouseUp(event,this)">' +
+          '<div class="price-ask">Price</div>' +
+          '<div class="price-num">' + (p.price ? 'Y' + p.price : 'Call') + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="prod-params">' + p.params + '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function renderCategories() {
+  const main = document.getElementById('main');
+  main.innerHTML = '';
+  categories.forEach((cat, idx) => {
+    const section = document.createElement('div');
+    section.className = 'category-section';
+    
+    // Top-level category header
+    const header = document.createElement('div');
+    header.className = 'category-header';
+    header.innerHTML = `<span class="category-name">${cat.name}</span><span class="category-count">${cat.sub_categories.reduce((s,sc) => s + (sc.products?sc.products.length:0), 0)} 款</span>`;
+    header.onclick = () => {
+      const content = section.querySelector('.category-content');
+      let arrow = header.querySelector('.arrow'); if(!arrow){ arrow = document.createElement('span'); arrow.className='arrow'; arrow.textContent='▶'; header.appendChild(arrow); }
+      content.classList.toggle('collapsed');
+      arrow.textContent = content.classList.contains('collapsed') ? '▶' : '▼';
+    };
+    section.appendChild(header);
+    
+    const content = document.createElement('div');
+    content.className = 'category-content collapsed';
+    
+    cat.sub_categories.forEach(sub => {
+      // Sub-category header
+      const subHeader = document.createElement('div');
+      subHeader.className = 'sub-category-header';
+      subHeader.innerHTML = `<span>${sub.name}</span><span class="sub-count">${sub.products ? sub.products.length : 0} 款</span>`;
+      subHeader.onclick = (e) => {
+        e.stopPropagation();
+        const subContent = subHeader.nextElementSibling;
+        const arrow = subHeader.querySelector('.sub-arrow');
+        subContent.classList.toggle('collapsed');
+        arrow.textContent = subContent.classList.contains('collapsed') ? '▶' : '▼';
+      };
+      subHeader.innerHTML = `<span class="sub-arrow">▶</span> <span>${sub.name}</span><span class="sub-count">${sub.products ? sub.products.length : 0} 款</span>`;
+      content.appendChild(subHeader);
+      
+      const subContent = document.createElement('div');
+      subContent.className = 'sub-category-content collapsed';
+      
+      if (sub.products) {
+        sub.products.forEach(p => {
+          const card = document.createElement('div');
+          card.className = 'product-card';
+          const imgSrc = p.image || '';
+          card.innerHTML = `
+            <div class="product-img">${imgSrc ? '<img src="'+imgSrc+'" alt="'+p.name+'">' : '<div class="img-placeholder">📷</div>'}</div>
+            <div class="product-info">
+              <div class="product-name">${p.name}</div>
+              ${p.model ? '<div class="product-model">'+p.model+'</div>' : ''}
+              ${p.spec ? '<div class="product-spec">'+p.spec+'</div>' : ''}
+            </div>
+            <button class="price-btn" onclick="showPrice(this, '${String(p.price).replace(/'/g,"\\'")}')">💰 价格</button>
+          `;
+          subContent.appendChild(card);
+        });
+      }
+      content.appendChild(subContent);
+    });
+    
+    section.appendChild(content);
+    main.appendChild(section);
+  });
+}
+renderCategories(categories);
+
+['All'].concat(categories.map(function(c) { return c.name; })).forEach(function(name, i) {
+  const tab = document.createElement('div');
+  tab.className = 'nav-tab' + (i === 0 ? ' active' : '');
+  tab.textContent = name;
+  tab.onclick = function() { filterByCat(name, tab); };
+  navTabs.appendChild(tab);
+});
+
+function filterByCat(name, tab) {
+  document.querySelectorAll('.nav-tab').forEach(function(t) { t.classList.remove('active'); });
+  tab.classList.add('active');
+  if (name === 'All') { renderCategories(categories); }
+  else {
+    const cat = categories.find(function(c) { return c.name === name; });
+    renderCategories(cat ? [cat] : []);
+  }
+  filterInput.value = '';
+  filterWrap.classList.remove('show');
+  searchResults.classList.remove('show');
+}
+
+function toggleCat(idx) {
+  const header = document.querySelectorAll('.cat-header')[idx];
+  const products = document.getElementById('cat-products-' + idx);
+  if (header && products) {
+    header.classList.toggle('open');
+    products.classList.toggle('open');
+  }
+}
+
+let searchTimer = null;
+filterInput.addEventListener('input', function() {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(doSearch, 200);
+});
+
+function doSearch() {
+  const kw = filterInput.value.trim().toLowerCase();
+  if (!kw) {
+    filterWrap.classList.remove('show');
+    searchResults.classList.remove('show');
+    renderCategories(categories);
+    return;
+  }
+  filterWrap.classList.add('show');
+  categories.forEach(function(cat) {
+    cat.products.forEach(function(p) {
+      const txt = (p.model + ' ' + p.params).toLowerCase();
+      p._hidden = txt.indexOf(kw) === -1;
+    });
+  });
+  renderCategories(categories);
+  document.querySelectorAll('.cat-products').forEach(function(el) { el.classList.add('open'); });
+  document.querySelectorAll('.cat-header').forEach(function(el) { el.classList.add('open'); });
+  const total = categories.reduce(function(s, c) { return s + c.products.filter(function(p) { return !p._hidden; }).length; }, 0);
+  searchResults.innerHTML = 'Found <b>' + total + '</b> products matching "' + kw + '"';
+  searchResults.classList.add('show');
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === '/' && document.activeElement !== filterInput) {
+    e.preventDefault(); filterInput.focus(); filterWrap.classList.add('show');
+  }
+  if (e.key === 'Escape') {
+    filterInput.blur(); filterInput.value = '';
+    filterWrap.classList.remove('show');
+    searchResults.classList.remove('show');
+    renderCategories(categories);
+  }
+});
+
+window.addEventListener('scroll', function() {
+  backTop.classList.toggle('show', window.scrollY > 400);
+});
+
+let pressTimer = null;
+function handleTouchStart(e, el) {
+  pressTimer = setTimeout(function() { el.classList.add('revealed'); }, 400);
+}
+function handleTouchEnd(e, el) {
+  clearTimeout(pressTimer);
+  setTimeout(function() { el.classList.remove('revealed'); }, 600);
+}
+function handleMouseDown(e, el) {
+  pressTimer = setTimeout(function() { el.classList.add('revealed'); }, 400);
+}
+function handleMouseUp(e, el) {
+  clearTimeout(pressTimer);
+  setTimeout(function() { el.classList.remove('revealed'); }, 600);
+}
+</script>
+
+
+</body>
+</html>
